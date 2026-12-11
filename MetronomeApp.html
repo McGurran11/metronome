@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Pipe Band Set Metronome</title>
+
+<style>
+
+:root{
+    --bg:#111827;
+    --panel:#1f2937;
+    --accent:#22c55e;
+    --danger:#ef4444;
+    --secondary:#374151;
+    --text:#f9fafb;
+    --muted:#d1d5db;
+}
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Segoe UI,Tahoma,sans-serif;
+}
+
+header{
+    background:black;
+    padding:16px;
+}
+
+h1,h2,h3{
+    margin-top:0;
+}
+
+.container{
+    padding:20px;
+}
+
+.panel{
+    background:var(--panel);
+    padding:20px;
+    border-radius:12px;
+    margin-bottom:20px;
+}
+
+.section-title{
+    color:#93c5fd;
+    font-weight:bold;
+    margin:10px 0;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:
+        repeat(auto-fit,minmax(220px,1fr));
+    gap:18px;
+}
+
+.field{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.field label{
+    color:var(--muted);
+    font-size:.9rem;
+    font-weight:600;
+}
+
+.field input,
+.field select{
+    height:44px;
+    border:none;
+    border-radius:8px;
+    padding:10px;
+    font-size:14px;
+}
+
+button{
+    border:none;
+    border-radius:8px;
+    padding:10px 16px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.primary{
+    background:var(--accent);
+    color:white;
+}
+
+.danger{
+    background:var(--danger);
+    color:white;
+}
+
+.secondary{
+    background:var(--secondary);
+    color:white;
+}
+
+.button-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th{
+    background:#111827;
+    text-align:left;
+}
+
+th,td{
+    padding:10px;
+    border-bottom:1px solid #374151;
+}
+
+.performance{
+    text-align:center;
+}
+
+#currentTune{
+    font-size:3rem;
+    font-weight:bold;
+}
+
+#currentPart{
+    color:#60a5fa;
+    font-size:1.4rem;
+}
+
+#currentPass{
+    color:#fbbf24;
+    font-size:1.2rem;
+}
+
+#currentBpm{
+    color:#22c55e;
+    font-size:2rem;
+}
+
+#beatDisplay{
+    font-size:8rem;
+    font-weight:bold;
+    margin:20px 0;
+}
+
+#nextTune{
+    font-size:1.2rem;
+}
+
+.fullscreen{
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    overflow:auto;
+    background:var(--bg);
+}
+
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Pipe Band Set Metronome</h1>
+</header>
+
+<div class="container">
+
+<div class="panel">
+
+<h2>Add Tune</h2>
+
+<div class="section-title">
+Tune Information
+</div>
+
+<div class="grid">
+
+<div class="field">
+<label>Tune Name</label>
+<input id="tuneName" placeholder="Tune Name">
+</div>
+
+<div class="field">
+<label>Tune Type</label>
+<select id="tuneType">
+<option>March</option>
+<option>Strathspey</option>
+<option>Reel</option>
+<option>Jig</option>
+<option>Hornpipe</option>
+<option>Slow Air</option>
+</select>
+</div>
+
+<div class="field">
+<label>Tempo (BPM)</label>
+<input id="tuneBpm" type="number" value="82">
+</div>
+
+<div class="field">
+<label>Time Signature</label>
+<select id="timeSignature">
+<option>2/4</option>
+<option>3/4</option>
+<option selected>4/4</option>
+<option>6/8</option>
+<option>9/8</option>
+<option>12/8</option>
+</select>
+</div>
+
+</div>
+
+<br>
+
+<div class="section-title">
+Tune Structure
+</div>
+
+<div class="grid">
+
+<div class="field">
+<label>Number of Parts</label>
+<input id="parts" type="number" value="4" min="1">
+</div>
+
+<div class="field">
+<label>Bars Per Part</label>
+<input id="barsPerPart" type="number" value="8" min="1">
+</div>
+
+<div class="field">
+<label>Repeats Per Part</label>
+<input id="partRepeats" type="number" value="2" min="1">
+</div>
+
+</div>
+
+<br>
+
+<div class="section-title">
+Transition
+</div>
+
+<div class="grid">
+
+<div class="field">
+<label>Transition Into Tune (Beats)</label>
+<input id="transition" type="number" value="0" min="0">
+</div>
+
+</div>
+
+<br>
+
+<button
+class="primary"
+onclick="addTune()">
+Add Tune
+</button>
+
+</div>
+
+<div class="panel">
+
+<h2>Set List</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Tune</th>
+<th>Type</th>
+<th>BPM</th>
+<th>Time Sig</th>
+<th>Parts</th>
+<th>Bars/Part</th>
+<th>Repeats</th>
+<th>Total Bars</th>
+<th>Transition</th>
+	<th>Active</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="tuneTable">
+</tbody>
+
+</table>
+
+</div>
+
+<div id="performancePanel"
+class="panel performance">
+
+<div id="currentTune">
+Ready
+</div>
+
+<div id="currentPart">
+-
+</div>
+
+<div id="currentPass">
+-
+</div>
+
+<div id="currentBpm">
+-
+</div>
+
+<div id="beatDisplay">
+-
+</div>
+
+<div id="nextTune">
+No set loaded
+</div>
+
+<br>
+
+<div class="button-row"
+style="justify-content:center">
+
+<button
+class="primary"
+onclick="startSet()">
+START
+</button>
+
+<button
+class="danger"
+onclick="stopSet()">
+STOP
+</button>
+
+<button
+class="secondary"
+onclick="toggleFullscreen()">
+FULL SCREEN
+</button>
+
+</div>
+
+</div>
+
+<div class="panel">
+
+<h2>Save / Load Set</h2>
+
+<div class="grid">
+
+<div class="field">
+<label>Set Name</label>
+<input
+id="setName"
+placeholder="Grade 4 MSR">
+</div>
+
+</div>
+
+<br>
+
+<div class="button-row">
+
+<button
+class="primary"
+onclick="saveSet()">
+Save Set
+</button>
+
+<button
+class="secondary"
+onclick="loadSet()">
+Load Set
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let tunes = [];
+let running = false;
+let audioCtx = null;
+
+function beatsPerBar(signature){
+
+    return parseInt(
+        signature.split('/')[0]
+    );
+}
+
+function calculateTotalBars(t){
+
+    return (
+        t.parts *
+        t.barsPerPart *
+        t.repeats
+    );
+}
+
+function addTune(){
+
+    tunes.push({
+
+        name:
+            document.getElementById(
+                "tuneName"
+            ).value ||
+            `Tune ${tunes.length+1}`,
+
+        type:
+            document.getElementById(
+                "tuneType"
+            ).value,
+
+        bpm:
+            Number(
+                document.getElementById(
+                "tuneBpm"
+            ).value),
+
+        timeSignature:
+            document.getElementById(
+                "timeSignature"
+            ).value,
+
+        parts:
+            Number(
+                document.getElementById(
+                "parts"
+            ).value),
+
+        barsPerPart:
+            Number(
+                document.getElementById(
+                "barsPerPart"
+            ).value),
+
+        repeats:
+            Number(
+                document.getElementById(
+                "partRepeats"
+            ).value),
+
+        transition:
+            Number(
+                document.getElementById(
+                "transition"
+            ).value),
+		enabled: true
+    });
+
+    renderTunes();
+}
+	
+	function toggleTune(index){
+
+    tunes[index].enabled =
+        !tunes[index].enabled;
+
+    renderTunes();
+}
+	
+	function updateTune(
+    index,
+    field,
+    value
+){
+
+    if(
+        field === "bpm" ||
+        field === "parts" ||
+        field === "barsPerPart" ||
+        field === "repeats" ||
+        field === "transition"
+    ){
+        value = Number(value);
+    }
+
+    tunes[index][field] =
+        value;
+
+    renderTunes();
+}
+
+function deleteTune(index){
+
+    tunes.splice(index,1);
+
+    renderTunes();
+}
+
+function renderTunes(){
+
+    let html = "";
+
+    tunes.forEach((t,index)=>{
+
+        html += `
+        <tr>
+            <td>
+    <input
+        type="text"
+        value="${t.name}"
+        onchange="updateTune(${index}, 'name', this.value)">
+</td>
+            <td>
+<select
+onchange="updateTune(${index}, 'type', this.value)">
+
+<option
+${t.type==="March"?"selected":""}>
+March
+</option>
+
+<option
+${t.type==="Strathspey"?"selected":""}>
+Strathspey
+</option>
+
+<option
+${t.type==="Reel"?"selected":""}>
+Reel
+</option>
+
+<option
+${t.type==="Jig"?"selected":""}>
+Jig
+</option>
+
+<option
+${t.type==="Hornpipe"?"selected":""}>
+Hornpipe
+</option>
+
+<option
+${t.type==="Slow Air"?"selected":""}>
+Slow Air
+</option>
+
+</select>
+</td>
+            <td>
+    <input
+        type="number"
+        value="${t.bpm}"
+        onchange="updateTune(${index}, 'bpm', this.value)"
+        style="width:70px;">
+</td>
+            <td>
+    <input
+        type="text"
+        value="${t.timeSignature}"
+        onchange="updateTune(${index}, 'timeSignature', this.value)">
+</td>
+            <td>
+    <input
+        type="number"
+        value="${t.parts}"
+        onchange="updateTune(${index}, 'parts', this.value)"
+        style="width:60px;">
+</td>
+            <td>
+    <input
+        type="number"
+        value="${t.barsPerPart}"
+        onchange="updateTune(${index}, 'barsPerPart', this.value)"
+        style="width:60px;">
+</td>
+            <td>
+    <input
+        type="number"
+        value="${t.repeats}"
+        onchange="updateTune(${index}, 'repeats', this.value)"
+        style="width:60px;">
+</td>
+            <td>${calculateTotalBars(t)}</td>
+            <td>
+    <input
+        type="number"
+        value="${t.transition}"
+        onchange="updateTune(${index}, 'transition', this.value)"
+        style="width:70px;">
+</td>
+<td>
+    <input
+        type="checkbox"
+        ${t.enabled ? "checked" : ""}
+        onchange="toggleTune(${index})">
+</td>
+            <td>
+                <button onclick="deleteTune(${index})">
+                    Delete
+                </button>
+            </td>
+        </tr>`;
+    });
+
+    document.getElementById(
+        "tuneTable"
+    ).innerHTML = html;
+}
+
+function sleep(ms){
+
+    return new Promise(
+        resolve => setTimeout(resolve,ms)
+    );
+}
+
+function beep(freq){
+
+    if(!audioCtx){
+
+        audioCtx =
+        new (window.AudioContext ||
+            window.webkitAudioContext)();
+    }
+
+    const osc =
+        audioCtx.createOscillator();
+
+    const gain =
+        audioCtx.createGain();
+
+    osc.frequency.value =
+        freq;
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    gain.gain.value=.15;
+
+    osc.start();
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioCtx.currentTime+.07
+    );
+
+    osc.stop(
+        audioCtx.currentTime+.07
+    );
+}
+
+async function startSet(){
+
+    if(running || tunes.length===0)
+        return;
+
+    running = true;
+
+    for(
+        let tuneIndex=0;
+        tuneIndex<tunes.length &&
+        running;
+        tuneIndex++
+    ){
+
+        const tune =
+            tunes[tuneIndex];
+		
+		if(!tune.enabled){
+    continue;
+}
+		
+		//
+// Count in before every tune except the first
+//
+
+if(
+    tuneIndex > 0 &&
+    tune.transition > 0 &&
+    running
+){
+
+    document
+    .getElementById(
+        "currentTune"
+    ).textContent =
+        tune.name;
+
+	document
+.getElementById(
+    "currentBpm"
+).textContent =
+    `${tune.bpm} BPM`;
+	
+    document
+    .getElementById(
+        "currentPart"
+    ).textContent =
+        "TRANSITION";
+
+    document
+    .getElementById(
+        "currentPass"
+    ).textContent =
+        `${tune.transition} Beat Transition`;
+
+    const beatMs =
+        60000 /
+        tune.bpm;
+
+    const bpb =
+        beatsPerBar(
+            tune.timeSignature
+        );
+
+    for(
+        let beat=1;
+        beat<=tune.transition &&
+        running;
+        beat++
+    ){
+
+        const displayedBeat =
+            ((beat-1) % bpb) + 1;
+
+        if(displayedBeat===1){
+            beep(1500);
+        }else{
+            beep(900);
+        }
+
+        document
+        .getElementById(
+            "beatDisplay"
+        ).textContent =
+            displayedBeat;
+
+        await sleep(
+            beatMs
+        );
+    }
+}
+
+        document.getElementById(
+            "currentTune"
+        ).textContent =
+            tune.name;
+
+        document.getElementById(
+            "currentBpm"
+        ).textContent =
+            `${tune.bpm} BPM`;
+
+        document.getElementById(
+            "nextTune"
+        ).textContent =
+            tuneIndex < tunes.length-1
+            ? `Next: ${tunes[tuneIndex+1].name}`
+            : "End Of Set";
+
+        const beatMs =
+            60000 /
+            tune.bpm;
+
+        const bpb =
+            beatsPerBar(
+                tune.timeSignature
+            );
+
+        const totalBars =
+            calculateTotalBars(
+                tune
+            );
+
+        const totalBeats =
+            totalBars * bpb;
+
+        for(
+            let beat=1;
+            beat<=totalBeats &&
+            running;
+            beat++
+        ){
+
+            const beatInBar =
+                ((beat-1)%bpb)+1;
+
+            if(beatInBar===1){
+                beep(1500);
+            }else{
+                beep(900);
+            }
+
+            document
+            .getElementById(
+                "beatDisplay"
+            ).textContent =
+                beatInBar;
+
+            const currentBar =
+                Math.floor(
+                    (beat-1) /
+                    bpb
+                );
+
+            const barsPerCompletePart =
+                tune.barsPerPart *
+                tune.repeats;
+
+            const currentPart =
+                Math.floor(
+                    currentBar /
+                    barsPerCompletePart
+                ) + 1;
+
+            const currentRepeat =
+                Math.floor(
+                    (
+                        currentBar %
+                        barsPerCompletePart
+                    ) /
+                    tune.barsPerPart
+                ) + 1;
+
+            document
+            .getElementById(
+                "currentPart"
+            ).textContent =
+                `Part ${currentPart} of ${tune.parts}`;
+
+            document
+            .getElementById(
+                "currentPass"
+            ).textContent =
+                `Pass ${currentRepeat} of ${tune.repeats}`;
+
+            await sleep(
+                beatMs
+            );
+        }
+    }
+
+    running = false;
+
+    document
+    .getElementById(
+        "beatDisplay"
+    ).textContent = "-";
+}
+
+function stopSet(){
+
+    running = false;
+}
+
+function toggleFullscreen(){
+
+    document
+    .getElementById(
+        "performancePanel"
+    )
+    .classList
+    .toggle(
+        "fullscreen"
+    );
+}
+
+function saveSet(){
+
+    const name =
+        document
+        .getElementById(
+            "setName"
+        ).value;
+
+    if(!name)
+        return;
+
+    localStorage.setItem(
+        "PBM-"+name,
+        JSON.stringify(tunes)
+    );
+
+    alert("Set Saved");
+}
+
+function loadSet(){
+
+    const name =
+        document
+        .getElementById(
+            "setName"
+        ).value;
+
+    const data =
+        localStorage.getItem(
+            "PBM-"+name
+        );
+
+    if(!data){
+
+        alert("Set Not Found");
+        return;
+    }
+
+    tunes =
+        JSON.parse(data);
+	
+	tunes.forEach(t => {
+
+    if(t.enabled === undefined){
+        t.enabled = true;
+    }
+
+});
+
+    renderTunes();
+}
+
+renderTunes();
+
+</script>
+
+</body>
+</html>
