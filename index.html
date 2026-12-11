@@ -505,8 +505,15 @@ FULL SCREEN
 <div class="field">
 <label>Set Name</label>
 <input
-id="setName"
-placeholder="Grade 4 MSR">
+id="setName">
+
+<br><br>
+
+<select id="savedSets">
+    <option value="">
+        Select Saved Set
+    </option>
+</select>
 </div>
 
 </div>
@@ -519,6 +526,12 @@ placeholder="Grade 4 MSR">
 class="primary"
 onclick="saveSet()">
 Save Set
+</button>
+	
+	<button
+class="danger"
+onclick="deleteSavedSet()">
+Delete Saved Set
 </button>
 
 <button
@@ -1110,6 +1123,62 @@ fullscreenBtn.textContent =
     });
 }
 
+	function refreshSavedSets(){
+
+    const dropdown =
+        document.getElementById(
+            "savedSets"
+        );
+
+    dropdown.innerHTML =
+        '<option value="">Select Saved Set</option>';
+
+    for(
+        let i = 0;
+        i < localStorage.length;
+        i++
+    ){
+
+        const key =
+            localStorage.key(i);
+
+        if(
+            key.startsWith("PBM-")
+        ){
+
+            const setName =
+                key.replace(
+                    "PBM-",
+                    ""
+                );
+
+            dropdown.innerHTML +=
+            `<option value="${setName}">
+                ${setName}
+            </option>`;
+        }
+    }
+}
+	
+	document.addEventListener(
+    "change",
+    function(e){
+
+        if(
+            e.target.id ===
+            "savedSets"
+        ){
+
+            document
+            .getElementById(
+                "setName"
+            ).value =
+                e.target.value;
+        }
+
+    }
+);
+	
 function saveSet(){
 
     const name =
@@ -1126,7 +1195,8 @@ function saveSet(){
         JSON.stringify(tunes)
     );
 
-    alert("Set Saved");
+    alert("Set Saved");	
+	refreshSavedSets();
 }
 
 function loadSet(){
@@ -1161,8 +1231,27 @@ function loadSet(){
 
     renderTunes();
 }
+	
+	function deleteSavedSet(){
 
-renderTunes();
+    const name =
+        document
+        .getElementById(
+            "savedSets"
+        ).value;
+
+    if(!name)
+        return;
+
+    localStorage.removeItem(
+        "PBM-"+name
+    );
+
+    refreshSavedSets();
+}
+
+	renderTunes();
+refreshSavedSets();
 
 </script>
 
