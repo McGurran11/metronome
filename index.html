@@ -168,7 +168,55 @@ th,td{
     overflow:auto;
     background:var(--bg);
 }
+	
+.beat-flash{
 
+    animation:
+        beatFlash 0.15s ease-out;
+
+}
+
+@keyframes beatFlash{
+
+    0%{
+        transform:scale(1);
+        color:white;
+    }
+
+    50%{
+        transform:scale(1.25);
+        color:#22c55e;
+    }
+
+    100%{
+        transform:scale(1);
+        color:white;
+    }
+
+}
+	/*optional flash the entire performance panel*/
+	.performance-pulse{
+
+    animation:
+        performancePulse .15s ease-out;
+
+}
+
+@keyframes performancePulse{
+
+    0%{
+        background:#1f2937;
+    }
+
+    50%{
+        background:#22c55e;
+    }
+
+    100%{
+        background:#1f2937;
+    }
+
+}
 </style>
 </head>
 <body>
@@ -400,6 +448,24 @@ Load Set
 let tunes = [];
 let running = false;
 let audioCtx = null;
+	
+	function flashPanel(){
+
+    const panel =
+        document.getElementById(
+            "performancePanel"
+        );
+
+    panel.classList.remove(
+        "performance-pulse"
+    );
+
+    void panel.offsetWidth;
+
+    panel.classList.add(
+        "performance-pulse"
+    );
+}
 
 function beatsPerBar(signature){
 
@@ -662,6 +728,24 @@ function beep(freq){
     );
 }
 
+	function flashBeat(){
+
+    const beat =
+        document.getElementById(
+            "beatDisplay"
+        );
+
+    beat.classList.remove(
+        "beat-flash"
+    );
+
+    void beat.offsetWidth;
+
+    beat.classList.add(
+        "beat-flash"
+    );
+}
+	
 async function startSet(){
 
     if(running || tunes.length===0)
@@ -747,6 +831,15 @@ if(
             "beatDisplay"
         ).textContent =
             displayedBeat;
+		if(beatInBar === 1){
+
+    flashPanel();
+
+}else{
+
+    flashBeat();
+
+}
 
         await sleep(
             beatMs
@@ -809,6 +902,15 @@ if(
                 "beatDisplay"
             ).textContent =
                 beatInBar;
+			if(beatInBar === 1){
+
+    flashPanel();
+
+}else{
+
+    flashBeat();
+
+}
 
             const currentBar =
                 Math.floor(
