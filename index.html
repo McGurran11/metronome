@@ -7,6 +7,11 @@
 <title>Pipe Band Set Metronome</title>
 
 <style>
+	
+html,
+body{
+    overflow-x:hidden;
+}
 
 :root{
     --bg:#111827;
@@ -165,7 +170,7 @@ th,td{
     position:fixed;
     inset:0;
     z-index:9999;
-    overflow:auto;
+    overflow:hidden;
     background:var(--bg);
 }
 	
@@ -217,6 +222,87 @@ th,td{
     }
 
 }
+	/* Mobile Layout */
+
+@media (max-width: 768px){
+
+    .container{
+        padding:10px;
+    }
+
+    .panel{
+        padding:12px;
+    }
+
+    h1{
+        font-size:1.4rem;
+    }
+
+    h2{
+        font-size:1.2rem;
+    }
+
+    .grid{
+    grid-template-columns:
+        repeat(2,1fr);
+}
+
+    .button-row{
+        flex-direction:column;
+    }
+
+    .button-row button{
+        width:100%;
+    }
+
+    #currentTune{
+        font-size:1.8rem;
+        word-wrap:break-word;
+    }
+
+    #currentPart{
+        font-size:1rem;
+    }
+
+    #currentPass{
+        font-size:1rem;
+    }
+
+    #currentBpm{
+        font-size:1.5rem;
+    }
+
+    #beatDisplay{
+        font-size:5rem;
+        margin:10px 0;
+    }
+
+    #nextTune{
+        font-size:1rem;
+    }
+
+    table{
+        display:block;
+        overflow-x:auto;
+        white-space:nowrap;
+    }
+	
+	
+    .set-table-wrapper{
+        overflow-x:auto;
+        -webkit-overflow-scrolling:touch;
+    }
+
+}
+	
+	@media (max-width:480px){
+
+    .grid{
+        grid-template-columns:1fr;
+    }
+
+}
+
 </style>
 </head>
 <body>
@@ -327,6 +413,7 @@ Add Tune
 
 <h2>Set List</h2>
 
+<div class="set-table-wrapper">
 <table>
 
 <thead>
@@ -349,6 +436,8 @@ Add Tune
 </tbody>
 
 </table>
+</div>
+
 
 </div>
 
@@ -397,6 +486,7 @@ STOP
 </button>
 
 <button
+id="fullscreenBtn"
 class="secondary"
 onclick="toggleFullscreen()">
 FULL SCREEN
@@ -831,7 +921,7 @@ if(
             "beatDisplay"
         ).textContent =
             displayedBeat;
-		if(beatInBar === 1){
+		if(displayedBeat === 1){
 
     flashPanel();
 
@@ -970,14 +1060,54 @@ function stopSet(){
 
 function toggleFullscreen(){
 
-    document
-    .getElementById(
-        "performancePanel"
-    )
-    .classList
-    .toggle(
-        "fullscreen"
+    const performancePanel =
+        document.getElementById(
+            "performancePanel"
+        );
+
+    performancePanel
+        .classList
+        .toggle(
+            "fullscreen"
+        );
+
+    const isFullscreen =
+        performancePanel
+        .classList
+        .contains(
+            "fullscreen"
+        );
+	
+	const fullscreenBtn =
+    document.getElementById(
+        "fullscreenBtn"
     );
+
+fullscreenBtn.textContent =
+    isFullscreen
+    ? "EXIT FULL SCREEN"
+    : "FULL SCREEN";
+
+    const panels =
+        document.querySelectorAll(
+            ".panel"
+        );
+
+    panels.forEach(panel => {
+
+        if(
+            panel.id !==
+            "performancePanel"
+        ){
+
+            panel.style.display =
+                isFullscreen
+                ? "none"
+                : "block";
+
+        }
+
+    });
 }
 
 function saveSet(){
