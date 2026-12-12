@@ -699,48 +699,8 @@ function renderTunes(){
 
         html += `
         <tr>
-            <td>
-    <input
-        type="text"
-        value="${t.name}"
-        onchange="updateTune(${index}, 'name', this.value)">
-</td>
-            <td>
-<select
-onchange="updateTune(${index}, 'type', this.value)">
-
-<option
-${t.type==="March"?"selected":""}>
-March
-</option>
-
-<option
-${t.type==="Strathspey"?"selected":""}>
-Strathspey
-</option>
-
-<option
-${t.type==="Reel"?"selected":""}>
-Reel
-</option>
-
-<option
-${t.type==="Jig"?"selected":""}>
-Jig
-</option>
-
-<option
-${t.type==="Hornpipe"?"selected":""}>
-Hornpipe
-</option>
-
-<option
-${t.type==="Slow Air"?"selected":""}>
-Slow Air
-</option>
-
-</select>
-</td>
+            <td>${t.name}</td>
+            <td>${t.type}</td>
             <td>
     <input
         type="number"
@@ -748,12 +708,7 @@ Slow Air
         onchange="updateTune(${index}, 'bpm', this.value)"
         style="width:70px;">
 </td>
-            <td>
-    <input
-        type="text"
-        value="${t.timeSignature}"
-        onchange="updateTune(${index}, 'timeSignature', this.value)">
-</td>
+            <td>${t.timeSignature}</td>
             <td>
     <input
         type="number"
@@ -1135,35 +1090,143 @@ fullscreenBtn.textContent =
 
     });
 }
+	
+	const presetSets = {
+
+    "Grade 3 MSR": [
+        {
+            name: "John MaCall",
+            type: "March",
+            bpm: 68,
+            timeSignature: "4/4",
+            parts: 4,
+            barsPerPart: 8,
+            repeats: 2,
+            transition: 0,
+            enabled: true
+        },
+        {
+            name: "Dora McLeod",
+            type: "Strathspey",
+            bpm: 106,
+            timeSignature: "4/4",
+            parts: 4,
+            barsPerPart: 8,
+            repeats: 1,
+            transition: 4,
+            enabled: true
+        },
+        {
+            name: "Major Manson",
+            type: "Reel",
+            bpm: 70,
+            timeSignature: "4/4",
+            parts: 4,
+            barsPerPart: 8,
+            repeats: 1,
+            transition: 4,
+            enabled: true
+        }
+    ],
+
+    "Grade 3 Medley": [
+        {
+            name: "Crazy Frazy",
+            type: "March",
+            bpm: 83,
+            timeSignature: "4/4",
+            parts: 2,
+            barsPerPart: 8,
+            repeats: 1,
+            transition: 0,
+            enabled: true
+        },
+        {
+            name: "Rothiemurchus Rant",
+            type: "Strathspey",
+            bpm: 108,
+            timeSignature: "4/4",
+            parts: 2,
+            barsPerPart: 8,
+            repeats: 1,
+            transition: 8,
+            enabled: true
+        },
+        {
+            name: "The Brolum",
+            type: "Reel",
+            bpm: 70,
+            timeSignature: "4/4",
+            parts: 2,
+            barsPerPart: 8,
+            repeats: 1,
+            transition: 8,
+            enabled: true
+        },
+        {
+            name: "Inverinate House",
+            type: "Reel",
+            bpm: 70,
+            timeSignature: "4/4",
+            parts: 2,
+            barsPerPart: 8,
+            repeats: 1,
+            transition: 8,
+            enabled: true
+        },
+        {
+            name: "Anada Pa Gael",
+            type: "Slow Air",
+            bpm: 70,
+            timeSignature: "3/4",
+            parts: 2,
+            barsPerPart: 8,
+            repeats: 2,
+            transition: 8,
+            enabled: true
+        },
+        {
+            name: "Ray Anderson",
+            type: "Jig",
+            bpm: 112,
+            timeSignature: "6/8",
+            parts: 4,
+            barsPerPart: 8,
+            repeats: 2,
+            transition: 8,
+            enabled: true
+        }
+    ]
+
+};
 
 	function refreshSavedSets(){
 
     const dropdown =
-        document.getElementById(
-            "savedSets"
-        );
+        document.getElementById("savedSets");
 
     dropdown.innerHTML =
         '<option value="">Select Saved Set</option>';
 
-    for(
-        let i = 0;
-        i < localStorage.length;
-        i++
-    ){
+    // Built-in presets
+    Object.keys(presetSets).forEach(name => {
 
-        const key =
-            localStorage.key(i);
+        dropdown.innerHTML +=
+        `<option value="PRESET:${name}">
+            ${name} (Preset)
+        </option>`;
 
-        if(
-            key.startsWith("PBM-")
-        ){
+    });
+
+    // User saved sets
+    for(let i = 0; i < localStorage.length; i++){
+
+        const key = localStorage.key(i);
+
+        if(key.startsWith("PBM-")){
 
             const setName =
-                key.replace(
-                    "PBM-",
-                    ""
-                );
+                key.replace("PBM-","");
 
             dropdown.innerHTML +=
             `<option value="${setName}">
@@ -1214,15 +1277,32 @@ function saveSet(){
 
 function loadSet(){
 
-    const name =
-        document
-        .getElementById(
-            "setName"
-        ).value;
+    const selected =
+        document.getElementById("savedSets").value;
 
+    if(!selected) return;
+
+    // Built-in preset
+    if(selected.startsWith("PRESET:")){
+
+        const presetName =
+            selected.replace("PRESET:","");
+
+        tunes =
+            JSON.parse(
+                JSON.stringify(
+                    presetSets[presetName]
+                )
+            );
+
+        renderTunes();
+        return;
+    }
+
+    // LocalStorage set
     const data =
         localStorage.getItem(
-            "PBM-"+name
+            "PBM-" + selected
         );
 
     if(!data){
@@ -1231,33 +1311,34 @@ function loadSet(){
         return;
     }
 
-    tunes =
-        JSON.parse(data);
-	
-	tunes.forEach(t => {
+    tunes = JSON.parse(data);
 
-    if(t.enabled === undefined){
-        t.enabled = true;
-    }
+    tunes.forEach(t => {
 
-});
+        if(t.enabled === undefined){
+            t.enabled = true;
+        }
+
+    });
 
     renderTunes();
 }
 	
 	function deleteSavedSet(){
 
-    const name =
-        document
-        .getElementById(
-            "savedSets"
-        ).value;
+    const selected =
+        document.getElementById("savedSets").value;
 
-    if(!name)
+    if(!selected) return;
+
+    if(selected.startsWith("PRESET:")){
+
+        alert("Built-in presets cannot be deleted.");
         return;
+    }
 
     localStorage.removeItem(
-        "PBM-"+name
+        "PBM-" + selected
     );
 
     refreshSavedSets();
