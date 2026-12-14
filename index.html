@@ -344,6 +344,7 @@ Tune Information
 <div class="field">
 <label>Tune Type</label>
 <select id="tuneType">
+	<option>Intro Rolls</option>
 <option>March</option>
 <option>Strathspey</option>
 <option>Reel</option>
@@ -361,6 +362,7 @@ Tune Information
 <div class="field">
 <label>Time Signature</label>
 <select id="timeSignature">
+	<option>2/2</option>
 <option>2/4</option>
 <option>3/4</option>
 <option selected>4/4</option>
@@ -409,6 +411,15 @@ Transition
 <label>Transition Into Tune (Beats)</label>
 <input id="transition" type="number" value="0" min="0">
 </div>
+	
+	<div class="field">
+<label>Trim Beats From End</label>
+<input
+    id="trimBeats"
+    type="number"
+    value="0"
+    min="0">
+</div>
 
 </div>
 
@@ -440,7 +451,8 @@ Add Tune
 <th>Repeats</th>
 <th>Total Bars</th>
 <th>Transition</th>
-	<th>Active</th>
+<th>Trim beats</th>
+<th>Active</th>
 <th>Action</th>
 </tr>
 </thead>
@@ -644,11 +656,20 @@ function addTune(){
             ).value),
 
         transition:
-            Number(
-                document.getElementById(
-                "transition"
-            ).value),
-		enabled: true
+    Number(
+        document.getElementById(
+            "transition"
+        ).value
+    ),
+
+trimBeats:
+    Number(
+        document.getElementById(
+            "trimBeats"
+        ).value
+    ) || 0,
+
+enabled: true
     });
 
     renderTunes();
@@ -673,7 +694,8 @@ function addTune(){
         field === "parts" ||
         field === "barsPerPart" ||
         field === "repeats" ||
-        field === "transition"
+        field === "transition" ||
+    field === "trimBeats"
     ){
         value = Number(value);
     }
@@ -736,6 +758,13 @@ function renderTunes(){
         type="number"
         value="${t.transition}"
         onchange="updateTune(${index}, 'transition', this.value)"
+        style="width:70px;">
+</td>
+<td>
+    <input
+        type="number"
+        value="${t.trimBeats || 0}"
+        onchange="updateTune(${index}, 'trimBeats', this.value)"
         style="width:70px;">
 </td>
 <td>
@@ -950,7 +979,8 @@ if(
             );
 
         const totalBeats =
-            totalBars * bpb;
+    (totalBars * bpb) -
+    (tune.trimBeats || 0);
 
         for(
             let beat=1;
@@ -1095,14 +1125,27 @@ fullscreenBtn.textContent =
 
     "Grade 3 MSR": [
         {
+            name: "Intro Rolls",
+            type: "Intro Rols",
+            bpm: 68,
+            timeSignature: "4/4",
+            parts: 1,
+            barsPerPart: 2,
+            repeats: 2,
+            transition: 0,
+			trimBeats: 0,
+            enabled: true
+        },
+        {
             name: "John MaCall",
             type: "March",
             bpm: 68,
-            timeSignature: "4/4",
+            timeSignature: "2/4",
             parts: 4,
             barsPerPart: 8,
             repeats: 2,
             transition: 0,
+			trimBeats: 1,
             enabled: true
         },
         {
@@ -1113,23 +1156,36 @@ fullscreenBtn.textContent =
             parts: 4,
             barsPerPart: 8,
             repeats: 1,
-            transition: 4,
+            transition: 3,
+			trimBeats: 1,
             enabled: true
         },
         {
             name: "Major Manson",
             type: "Reel",
             bpm: 70,
-            timeSignature: "4/4",
+            timeSignature: "2/2",
             parts: 4,
             barsPerPart: 8,
             repeats: 1,
-            transition: 4,
+            transition: 3,
             enabled: true
         }
     ],
 
     "Grade 3 Medley": [
+        {
+            name: "Intro Rolls",
+            type: "Intro Rols",
+            bpm: 83,
+            timeSignature: "4/4",
+            parts: 1,
+            barsPerPart: 2,
+            repeats: 2,
+            transition: 0,
+			trimBeats: 0,
+            enabled: true
+        },
         {
             name: "Crazy Frazy",
             type: "March",
@@ -1139,6 +1195,7 @@ fullscreenBtn.textContent =
             barsPerPart: 8,
             repeats: 1,
             transition: 0,
+			trimBeats: 4,
             enabled: true
         },
         {
@@ -1149,29 +1206,29 @@ fullscreenBtn.textContent =
             parts: 2,
             barsPerPart: 8,
             repeats: 1,
-            transition: 8,
+            transition: 4,
             enabled: true
         },
         {
             name: "The Brolum",
             type: "Reel",
             bpm: 70,
-            timeSignature: "4/4",
+            timeSignature: "2/2",
             parts: 2,
             barsPerPart: 8,
             repeats: 1,
-            transition: 8,
+            transition: 2,
             enabled: true
         },
         {
             name: "Inverinate House",
             type: "Reel",
             bpm: 70,
-            timeSignature: "4/4",
+            timeSignature: "2/2",
             parts: 2,
             barsPerPart: 8,
             repeats: 1,
-            transition: 8,
+            transition: 0,
             enabled: true
         },
         {
@@ -1182,18 +1239,20 @@ fullscreenBtn.textContent =
             parts: 2,
             barsPerPart: 8,
             repeats: 2,
-            transition: 8,
+            transition: 3,
+			trimBeats: 6,
             enabled: true
         },
         {
             name: "Ray Anderson",
             type: "Jig",
             bpm: 112,
-            timeSignature: "6/8",
-            parts: 4,
+            timeSignature: "2/4",
+            parts: 5,
             barsPerPart: 8,
             repeats: 2,
             transition: 8,
+			trimBeats: 20,
             enabled: true
         }
     ]
@@ -1315,11 +1374,15 @@ function loadSet(){
 
     tunes.forEach(t => {
 
-        if(t.enabled === undefined){
-            t.enabled = true;
-        }
+    if(t.enabled === undefined){
+        t.enabled = true;
+    }
 
-    });
+    if(t.trimBeats === undefined){
+        t.trimBeats = 0;
+    }
+
+});
 
     renderTunes();
 }
